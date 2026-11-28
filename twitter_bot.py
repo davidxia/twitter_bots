@@ -15,9 +15,8 @@ import config
 class TwitterBot:
 
     def __init__(self, name):
-        botfile = open('data/' + name, 'rb')
-        self.data = json.load(botfile)
-        botfile.close()
+        with open('data/' + name, 'r') as botfile:
+            self.data = json.load(botfile)
 
         self.name = name
         self.last_replied_tweet_id = self.data['last_replied_tweet_id']
@@ -41,7 +40,7 @@ class TwitterBot:
                                                  since_id=self.last_replied_tweet_id, count=1)
         if len(statuses) > 0:
             status = statuses[0]
-            trimmed_reply = "@%s %s" % (status.user.screen_name, self.random_quote())[:140]
+            trimmed_reply = ("@%s %s" % (status.user.screen_name, self.random_quote()))[:140]
             try:
                 updated_status = self.twitter_client.PostUpdate(trimmed_reply, in_reply_to_status_id=status.id)
             except TwitterError as e:
@@ -70,15 +69,17 @@ class TwitterBot:
             return False
 
     def find_reply_by_text(self, text):
-        if text in self.replies:
-            reply = self.replies[self.replies.index(text) + 1]
-            if reply in self.quotes:
-                return reply
+        if self.replies and text in self.replies:
+            idx = self.replies.index(text)
+            if idx + 1 < len(self.replies):
+                reply = self.replies[idx + 1]
+                if reply in self.quotes:
+                    return reply
 
     def random_quote(self):
         return choice(self.quotes)
 
     def update_last_replied_tweet_id(self, since_id):
         self.data['last_replied_tweet_id'] = since_id
-        with open('data/' + self.name, 'wb') as botfile:
+        with open('data/' + self.name, 'w') as botfile:
             json.dump(self.data, botfile, indent=4, sort_keys=True)

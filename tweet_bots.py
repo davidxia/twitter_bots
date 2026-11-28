@@ -58,7 +58,7 @@ for bot_username in bot_usernames:
             logger.info('%s replied %s' % (bot_username, tweet))
 
     except Exception as e:
-        error_msg = "%s ERROR + %s" % (bot.name, str(e))
+        error_msg = "%s ERROR + %s" % (bot_username, str(e))
         logger.error(error_msg)
         content = error_msg + '\n\n' + traceback.format_exc()
         msg = MIMEText(content)
